@@ -35,6 +35,8 @@ jobs:
           ini-values: max_input_vars=5000
           tools: composer
           coverage: none
+      - name: Generate the Moodle PHPUnit locale
+        run: sudo locale-gen en_AU.UTF-8
       - name: Install Moodle and the plugin
         env:
           MOODLE_BRANCH: ${{ matrix.moodle }}
