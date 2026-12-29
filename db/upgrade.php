@@ -145,4 +145,6 @@ function xmldb_reservation_upgrade($oldversion=0) {
     if ($oldversion < 2024092600) {
         upgrade_mod_savepoint(true, 2024092600, 'reservation');
     }
+
+    return true;
 }

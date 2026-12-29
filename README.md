@@ -25,9 +25,16 @@ Reservation list may be downloaded in various formats.
 
 ## Install
 
-1. Copy the plugin directory "reservation" into moodle/mod/. 
-2. Check admin notifications to install.
-3. Done
+This release requires Moodle 4.2 or later.
+
+1. Copy the plugin directory as `mod/reservation` on Moodle 4.2–5.0 or
+   `public/mod/reservation` on Moodle 5.1 and later. Both paths are relative to the Moodle installation root.
+2. Visit Site administration > Notifications or run `php admin/cli/upgrade.php --non-interactive`
+   from the Moodle installation root.
+
+When upgrading an existing Moodle 4.5 site to 5.3, place the updated plugin in
+`public/mod/reservation` before running the Moodle upgrade. Use the activity's
+standard Restrict access settings for restrictions based on groups or groupings.
 
 ## Maintainer
 

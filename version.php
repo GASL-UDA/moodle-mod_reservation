@@ -24,8 +24,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version  = 2024092600;  // The current plugin version.
-$plugin->requires = 2022041900;  // Requires this Moodle version (4.0).
+$plugin->version  = 2026122900;  // The current plugin version.
+$plugin->requires = 2023042400;  // Requires Moodle 4.2 for the namespaced External API.
 $plugin->component  = 'mod_reservation';
-$plugin->release  = '4.2.1';     // The current plugin release.
+$plugin->release  = '4.3.0';     // The current plugin release.
 $plugin->maturity = MATURITY_STABLE;

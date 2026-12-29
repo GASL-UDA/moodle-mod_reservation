@@ -5,8 +5,8 @@ The format of the file should be as follows:
 - Each line of the file contains one record
 - Each record is a series of data separated by commas (or other delimiters)
 - The first record contains a list of fieldnames defining the format of the rest of the file
-- Required fieldnames are section, name and timestart
-- Optional fieldnames are course, intro, location, teachers, timeend, grade, timeopen, timeclose, note, maxrequest
+- Required fieldnames are section, name, timestart and timeclose
+- Optional fieldnames are course, intro, location, teachers, timeend, grade, timeopen, note, maxrequest
 - If course is not specified it must be choosen after preview
 
 The fields content needs to be in these formats:

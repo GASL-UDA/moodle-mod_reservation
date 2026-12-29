@@ -145,7 +145,7 @@ if (!empty($iid)) {
             }
             $noerror = true;
             foreach ($requiredfields as $requiredfield) {
-                if (!isset($data->$requiredfield) || empty($data->$requiredfield)) {
+                if (($data->$requiredfield ?? '') === '') {
                     $upt->track('status', get_string('missingfield', 'error', $requiredfield), 'error');
                     $upt->track($requiredfield, $errorstr, 'error');
                     $noerror = false;
@@ -170,23 +170,16 @@ if (!empty($iid)) {
                 if (!$course = $DB->get_record('course', ['shortname' => $data->course])) {
                     $upt->track('course', $errorstr, 'error');
                 } else {
-                    $coursenumsections = 0;
-                    $sections = get_fast_modinfo($course->id)->get_section_info_all();
-                    if (!empty($sections)) {
-                        $coursenumsections = (int)max(array_keys($sections));
-                    }
-
-                    $data->section = clean_param(trim($data->section), PARAM_INT);
-                    if (($coursenumsections > 0) && ($data->section > $coursenumsections) || ($data->section < 0)) {
+                    $section = ctype_digit($data->section) ? get_fast_modinfo($course->id)->get_section_info((int)$data->section)
+                        : null;
+                    if ($section === null) {
                         $upt->track('status', $errorstr, 'error');
                         $upt->track('section', get_string('badcoursesection', 'reservation'), 'error');
                     } else {
-                        $cw = get_fast_modinfo($course->id)->get_section_info($data->section);
-
                         $reservation = new stdClass();
                         // Create the course module.
                         $reservation->cmidnumber = null;
-                        $reservation->section = $data->section;
+                        $reservation->section = $section->section;
 
                         // Create the reservation database entry.
                         $reservation->course = $course->id;
@@ -274,8 +267,8 @@ if (!empty($iid)) {
                             $reservation->maxrequest = $data->maxrequest;
                         }
 
-                        $reservation->visible = $cw->visible;
-                        $reservation->visibleoncoursepage = $cw->visible;
+                        $reservation->visible = $section->visible;
+                        $reservation->visibleoncoursepage = $section->visible;
                         $reservation->instance = 0;
                         $reservation->field_1 = '-';
 
@@ -327,6 +320,7 @@ if (!empty($iid)) {
                 $rowcols[$filecolumns[$key]] = s($field);
             }
             $rowcols['status'] = [];
+            $course = null;
 
             if (isset($rowcols['course'])) {
                 $rowcols['course'] = trim($rowcols['course']);
@@ -336,37 +330,20 @@ if (!empty($iid)) {
                 } else if ($course = $DB->get_record('course', ['shortname' => $rowcols['course']])) {
                     $courseviewurl = new moodle_url('/course/view.php', ['id' => $course->id]);
                     $rowcols['course'] = html_writer::link($courseviewurl, $course->fullname);
-                    if (isset($rowcols['section'])) {
-                        $rowcols['section'] = clean_param(trim($rowcols['section']), PARAM_INT);
-                        if (empty($rowcols['section'])) {
-                            $rowcols['status'][] = get_string('fieldrequired', 'error', 'section');
-                            $noerror = false;
-                        } else {
-                            $coursenumsections = 0;
-                            $sections = get_fast_modinfo($course->id)->get_section_info_all();
-                            if (!empty($sections)) {
-                                $coursenumsections = (int)max(array_keys($sections));
-                            }
-
-                            // Check if a section record exists.
-                            if (($coursenumsections == 0) || ($rowcols['section'] > $coursenumsections)) {
-                                $rowcols['status'][] = get_string('badcoursesection', 'reservation');
-                                $noerror = false;
-                            }
-                        }
-                    }
                 } else {
                     $rowcols['status'][] = get_string('badcourse', 'reservation');
                     $noerror = false;
                 }
-            } else {
-                if (isset($rowcols['section'])) {
-                    $rowcols['section'] = clean_param(trim($rowcols['section']), PARAM_INT);
-                    if (empty($rowcols['section']) && (!isset($rowcols['course']) || empty($rowcols['course']))) {
-                        $rowcols['status'][] = get_string('fieldrequired', 'error', 'section');
-                        $noerror = false;
-                    }
-                }
+            }
+
+            $sectionnumber = trim($rowcols['section'] ?? '');
+            if ($sectionnumber === '') {
+                $rowcols['status'][] = get_string('fieldrequired', 'error', 'section');
+                $noerror = false;
+            } else if (!ctype_digit($sectionnumber) ||
+                    ($course && !get_fast_modinfo($course->id)->get_section_info((int)$sectionnumber))) {
+                $rowcols['status'][] = get_string('badcoursesection', 'reservation');
+                $noerror = false;
             }
 
             if (isset($rowcols['name'])) {

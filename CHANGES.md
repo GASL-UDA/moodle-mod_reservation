@@ -3,6 +3,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### [4.3.0] - 2026-12-29
+### Fixed
+- Moodle 5.3 installation and upgrade compatibility.
+- Use the namespaced External API for the existing AJAX and web service functions.
+- Accept section 0 when importing reservations from CSV.
+
+### Changed
+- The minimum Moodle version is now 4.2.
+
 ### [4.2.1] - 2024-02-15
 ### Fixed
 - Completion management for Moodle 4.x - thanks to @attilioariadne1985

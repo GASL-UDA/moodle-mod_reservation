@@ -34,8 +34,6 @@ function reservation_supports($feature) {
             return true;
         case FEATURE_GROUPINGS:
             return true;
-        case FEATURE_GROUPMEMBERSONLY:
-            return true;
         case FEATURE_MOD_INTRO:
             return true;
         case FEATURE_COMPLETION_TRACKS_VIEWS:
@@ -78,7 +76,7 @@ function reservation_add_instance($reservation) {
 
         reservation_grade_item_update($reservation);
     } else {
-        error('Could not insert record');
+        throw new moodle_exception('error', 'error', '', null, 'Could not insert reservation record');
     }
 
     return $returnid;
@@ -110,7 +108,7 @@ function reservation_update_instance($reservation) {
             reservation_grade_item_delete($reservation);
         }
     } else {
-        error('Could not update record');
+        throw new moodle_exception('error', 'error', '', null, 'Could not update reservation record');
     }
 
     return $returnid;
@@ -625,7 +623,7 @@ function reservation_set_sublimits($reservation) {
                     $reservationlimit->requestlimit = $reservation->$requestlimit;
 
                     if (!$DB->insert_record('reservation_limit', $reservationlimit)) {
-                        error('Could not insert sublimit rule '.$i);
+                        throw new moodle_exception('error', 'error', '', null, 'Could not insert sublimit rule ' . $i);
                     }
                 }
             }

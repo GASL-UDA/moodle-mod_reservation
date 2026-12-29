@@ -24,7 +24,7 @@
 
 define('CLI_SCRIPT', true);
 
-require(__DIR__.'/../../../config.php');
+require(__DIR__ . '/../../../config.php');
 require_once($CFG->libdir . '/clilib.php');
 
 // Now get cli options.
@@ -52,7 +52,8 @@ Options:
 -c, --check         Check and list orphans course modules
 
 Example:
-\$sudo -u www-data /usr/bin/php mod/reservation/cli/fix_orphans_modules.php [-h] [-c]
+  Moodle 4.2–5.0: php mod/reservation/cli/fix_orphan_modules.php --check
+  Moodle 5.1+:    php public/mod/reservation/cli/fix_orphan_modules.php --check
 ";
     cli_error($help);
 }

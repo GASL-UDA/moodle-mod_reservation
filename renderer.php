@@ -138,17 +138,9 @@ class mod_reservation_renderer extends plugin_renderer_base {
      * @param stdClass $reservation
      */
     public function print_connected($reservation) {
-        global $CFG;
-
         $connectto = get_config('reservation', 'connect_to');
         if ($connectto == 'site') {
-            $displaylist = [];
-            if (class_exists('core_course_category')) {
-                $displaylist = core_course_category::make_categories_list();
-            } else {
-                require_once($CFG->libdir. '/coursecatlib.php');
-                $displaylist = coursecat::make_categories_list();
-            }
+            $displaylist = core_course_category::make_categories_list();
         }
         // Show connected reservations.
         if ($connectedreservs = reservation_get_connected($reservation)) {
@@ -175,18 +167,10 @@ class mod_reservation_renderer extends plugin_renderer_base {
      * @param stdClass $cr connected reservation data
      */
     public function print_reserved_on_connected($cr) {
-        global $CFG;
-
         $linktext = $cr->coursename . ': ' . $cr->name;
         $connectto = get_config('reservation', 'connect_to');
         if ($connectto == 'site') {
-            $displaylist = [];
-            if (class_exists('core_course_category')) {
-                $displaylist = core_course_category::make_categories_list();
-            } else {
-                require_once($CFG->libdir. '/coursecatlib.php');
-                $displaylist = coursecat::make_categories_list();
-            }
+            $displaylist = core_course_category::make_categories_list();
             $linktext = $displaylist[$cr->category] .'/'. $linktext;
         }
 

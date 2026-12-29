@@ -67,23 +67,6 @@ class request_cancelled extends \core\event\base {
     }
 
     /**
-     * Return the legacy event log data.
-     *
-     * @return array|null
-     */
-    protected function get_legacy_logdata() {
-        $request = $this->get_record_snapshot('reservation_request', $this->objectid);
-        return [
-            $this->courseid,
-            'reservation',
-            'cancel',
-            'view.php?id='.$this->contextinstanceid,
-            $request->userid,
-            $this->contextinstanceid,
-        ];
-    }
-
-    /**
      * Return localised event name.
      *
      * @return string

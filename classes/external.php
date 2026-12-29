@@ -22,9 +22,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 namespace mod_reservation;
-defined('MOODLE_INTERNAL') || die();
 
-require_once("$CFG->libdir/externallib.php");
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_multiple_structure;
+use core_external\external_value;
+
+defined('MOODLE_INTERNAL') || die();
 
 /**
  * This is the external API for this tool.
@@ -32,19 +36,19 @@ require_once("$CFG->libdir/externallib.php");
  * @copyright  2019 Roberto Pinna
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class external extends \external_api {
+class external extends external_api {
 
     /**
      * Returns the get_requests_users() parameters.
      *
-     * @return \external_function_parameters
+     * @return external_function_parameters
      */
     public static function get_requests_users_parameters() {
-        return new \external_function_parameters(
+        return new external_function_parameters(
             [
-                'reservationid' => new \external_value(PARAM_INT, 'Reservation id'),
-                'requestids' => new \external_multiple_structure(
-                       new \external_value(PARAM_INT, 'Request ids')
+                'reservationid' => new external_value(PARAM_INT, 'Reservation id'),
+                'requestids' => new external_multiple_structure(
+                    new external_value(PARAM_INT, 'Request ids')
                 ),
             ]
         );
@@ -112,22 +116,22 @@ class external extends \external_api {
     /**
      * Returns the get_requests_users result value.
      *
-     * @return \external_value
+     * @return external_multiple_structure
      */
     public static function get_requests_users_returns() {
-        return new \external_multiple_structure(new \external_value(PARAM_INT, 'User id'));
+        return new external_multiple_structure(new external_value(PARAM_INT, 'User id'));
     }
 
     /**
      * Returns the get_matchvalues() parameters.
      *
-     * @return \external_function_parameters
+     * @return external_function_parameters
      */
     public static function get_matchvalues_parameters() {
-        return new \external_function_parameters(
+        return new external_function_parameters(
             [
-                'courseid' => new \external_value(PARAM_INT, 'Course id'),
-                'fieldname' => new \external_value(PARAM_ALPHANUMEXT, 'Field name'),
+                'courseid' => new external_value(PARAM_INT, 'Course id'),
+                'fieldname' => new external_value(PARAM_ALPHANUMEXT, 'Field name'),
             ]
         );
     }
@@ -179,8 +183,8 @@ class external extends \external_api {
         } else {
             // One of standard fields.
             if (in_array($fieldname, ['city', 'institution', 'department', 'address'])) {
-                $datas = $DB->get_records_select('user', 'deleted=0 AND '.$fieldname.'<>""', null,
-                        $fieldname.' ASC', 'DISTINCT '.$fieldname);
+                $datas = $DB->get_records_select('user', "deleted = 0 AND $fieldname <> :emptyvalue", ['emptyvalue' => ''],
+                        "$fieldname ASC", "DISTINCT $fieldname");
                 foreach ($datas as $data) {
                     if (!empty($data->{$fieldname})) {
                         $values[] = $data->{$fieldname};
@@ -195,25 +199,25 @@ class external extends \external_api {
     /**
      * Returns the get_matchvalues result value.
      *
-     * @return \external_value
+     * @return external_multiple_structure
      */
     public static function get_matchvalues_returns() {
-        return new \external_multiple_structure(new \external_value(PARAM_NOTAGS, 'User field value'));
+        return new external_multiple_structure(new external_value(PARAM_NOTAGS, 'User field value'));
     }
 
     /**
      * Returns the get_clashes() parameters.
      *
-     * @return \external_function_parameters
+     * @return external_function_parameters
      */
     public static function get_clashes_parameters() {
-        return new \external_function_parameters(
+        return new external_function_parameters(
             [
-                'courseid' => new \external_value(PARAM_INT, 'Course id'),
-                'place' => new \external_value(PARAM_NOTAGS, 'Location string', VALUE_DEFAULT, ''),
-                'timestart' => new \external_value(PARAM_ALPHANUMEXT, 'Timestamp of event start time'),
-                'timeend' => new \external_value(PARAM_ALPHANUMEXT, 'Timestamp of event end time'),
-                'reservationid' => new \external_value(PARAM_ALPHANUM, 'Reservation id'),
+                'courseid' => new external_value(PARAM_INT, 'Course id'),
+                'place' => new external_value(PARAM_NOTAGS, 'Location string', VALUE_DEFAULT, ''),
+                'timestart' => new external_value(PARAM_ALPHANUMEXT, 'Timestamp of event start time'),
+                'timeend' => new external_value(PARAM_ALPHANUMEXT, 'Timestamp of event end time'),
+                'reservationid' => new external_value(PARAM_ALPHANUM, 'Reservation id'),
             ]
         );
     }
@@ -350,10 +354,10 @@ class external extends \external_api {
     /**
      * Returns the get_clashes result value.
      *
-     * @return \external_value
+     * @return external_value
      */
     public static function get_clashes_returns() {
-        return new \external_value(PARAM_RAW, 'Clashes table or messages');
+        return new external_value(PARAM_RAW, 'Clashes table or messages');
     }
 
 }

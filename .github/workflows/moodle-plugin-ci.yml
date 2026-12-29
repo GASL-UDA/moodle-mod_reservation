@@ -1,0 +1,47 @@
+name: Moodle Plugin CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        moodle: [MOODLE_405_STABLE, MOODLE_503_STABLE]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: moodle
+          POSTGRES_PASSWORD: moodle
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: plugin
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pgsql, sodium
+          ini-values: max_input_vars=5000
+          tools: composer
+          coverage: none
+      - name: Install Moodle and the plugin
+        env:
+          MOODLE_BRANCH: ${{ matrix.moodle }}
+        run: |
+          composer create-project --no-interaction --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci '^4'
+          ci/bin/moodle-plugin-ci install --plugin ./plugin --db-type=pgsql --db-host=127.0.0.1 --db-user=moodle --db-pass=moodle
+      - name: Check PHP syntax
+        run: ci/bin/moodle-plugin-ci phplint
+      - name: Validate the plugin
+        run: ci/bin/moodle-plugin-ci validate
+      - name: Run PHPUnit
+        run: ci/bin/moodle-plugin-ci phpunit
